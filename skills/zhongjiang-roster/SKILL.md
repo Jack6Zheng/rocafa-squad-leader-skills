@@ -45,7 +45,12 @@ description: 製作與修改空軍軍官學校學生中隊的「中獎」，也�
 
 新的一天和修改舊檔走同一條路：匯出成 JSON、改 JSON、重新產生。這樣刪一個人也會自動遞補。
 
-需要桌面版 Excel 和有 `openpyxl` 的 Python。指令見 `references/facts.md`。缺 Python 或 openpyxl 時，先告訴使用者要安裝什麼，同意後再裝。PowerShell 擋住 `build.ps1` 時，用 `powershell -NoProfile -ExecutionPolicy Bypass -File` 執行這一支，不要改系統設定。下面的 `$R` 是 `scripts/roster.py`，`$T` 是暫存資料夾。
+需要有 `openpyxl` 的 Python。有兩種做法，先看你在哪裡執行：
+
+- **本機版**：你能在使用者的 Windows 電腦上執行 PowerShell，而且裝有桌面版 Excel。第 6 步用 `build.ps1`，它讓 Excel 實際排版並檢查換行。PowerShell 擋住 `build.ps1` 時，用 `powershell -NoProfile -ExecutionPolicy Bypass -File` 執行這一支，不要改系統設定。
+- **網頁版**：你在雲端環境（網頁版 AI 的程式執行功能），沒有 Excel。第 6 步改用 `build.py`，產生的名冊跟 `build.ps1` 一樣，但沒有 Excel 排版檢查，交檔時要請使用者用 Excel 打開看一眼再印。檔案從使用者上傳的附件取得，成品給使用者下載，第 8 步不用做。
+
+Python 指令見 `references/facts.md`。缺 Python 或 openpyxl 時，先告訴使用者要安裝什麼，同意後再裝。下面的 `$R` 是 `scripts/roster.py`，`$T` 是暫存資料夾。
 
 1. **複製來源檔**到 `$T/snap.xlsx`。修改時用當天的檔；新的一天用最近一天的檔，沒有舊檔就用 `assets/範本.xlsx`。每次修改都要重新複製，因為使用者常在中間自己改檔案。
 2. **準備 `$T/entries.json`**。
@@ -54,15 +59,17 @@ description: 製作與修改空軍軍官學校學生中隊的「中獎」，也�
 3. **對人名**：`roster.py who snap.xlsx 王小名 …`。使用者打的常是同音字，相近的候選要配合寢室或缺失判斷，並在回覆裡列出對應。對不到就問。
 4. **查寢室**：`roster.py rooms <寢室表.xlsx> snap.xlsx 123456 …`（女生宿舍或沒有寢室表的，以通知寫的為準）。輸出會印資料時間，並標出推定的號碼。差一字的候選多半是寢室表打錯字，要告訴使用者。
 5. **排頁**：`roster.py plan entries.json snap.xlsx 1151214 plan.json`。缺寢室、款次不存在都會停下來。
-6. **產生**（PowerShell）：
-   `& build.ps1 -Source snap.xlsx -Plan plan.json -Out new.xlsx -Log log.json`
-   - 新的一天加 `-NewDay`，會清掉前一天的 AI Log（舊名冊叫 Claude Log）。
-   - 使用者給了新寢室表，加 `-Dorm <檔案>` 換掉「寢室表」工作表。
+6. **產生**：
+   - 本機版（PowerShell）：`& build.ps1 -Source snap.xlsx -Plan plan.json -Out new.xlsx -Log log.json`
+   - 網頁版（Python）：`python build.py --source snap.xlsx --plan plan.json --out new.xlsx --log log.json`
+   - 新的一天加 `-NewDay`（網頁版 `--newday`），會清掉前一天的 AI Log（舊名冊叫 Claude Log）。
+   - 使用者給了新寢室表，加 `-Dorm <檔案>`（網頁版 `--dorm`）換掉「寢室表」工作表。
+   - 用空白範本當來源時，加 `-Unit <中隊>`（網頁版 `--unit`），值在 facts.md。
    - `log.json` 是四個字串：`["使用者要求","做了什麼","細節","結果"]`。
 7. **核對**：`roster.py check entries.json new.xlsx`。這個指令只能抓產生時的錯，抓不到抄錯，所以還要對帳：
    - `roster.py tally entries.json snap.xlsx` 照原因列出每個人。拿通知原文一行一行對：那一行寫的每個學號都要在同一個原因底下，不能多也不能少；寫寢室號碼的共同缺失，那間寢室的每個人都要在。
    - 新的一天、改了人或改了原因都要對。曾經有寢室共同缺失漏記一人、記成別的原因，就是沒對帳漏掉的。
-8. **存回**：`roster.py install new.xlsx <目的檔> --snapshot snap.xlsx`。新檔不用給 `--snapshot`。
+8. **存回**（本機版）：`roster.py install new.xlsx <目的檔> --snapshot snap.xlsx`。新檔不用給 `--snapshot`。網頁版直接把 new.xlsx 給使用者下載，檔名用 `中獎115MMDD.xlsx`。
    - 說使用者改過檔案：回到第 1 步，保留對方的修改。
    - 說檔案被占用：請使用者關掉 Excel，不要關掉對方的程式。
 
@@ -75,9 +82,9 @@ entries.json 每一項：
 
 `kind` 是「獎」或「懲」，`clause` 是「規定」工作表裡的款次。
 
-## 為什麼不用 openpyxl 存檔
+## 為什麼不直接用 openpyxl 改檔
 
-openpyxl 存檔會把合併列的右側粗線變細，而且再用 openpyxl 檢查也看不出來。補點的白字在 LibreOffice 預覽偶爾會變黑，那是預覽軟體的問題，以 `build.ps1` 在 Excel 裡的檢查為準。所以讀取用 openpyxl，寫入一律用 Excel。
+openpyxl 直接改舊檔再存，會把合併列的右側粗線變細，而且再用 openpyxl 檢查也看不出來。所以本機版寫入用 Excel；網頁版的 `build.py` 每一格的框線、補點的字級和顏色都重新明確寫入，避開這個問題，產出跟 `build.ps1` 的 PDF 逐字、逐條框線比對過完全相同。不要自己用 openpyxl 改名冊再存，一律走 `build.ps1` 或 `build.py`。補點的白字在 LibreOffice 預覽偶爾會變黑，那是預覽軟體的問題，以 Excel 打開為準。
 
 ## 回覆使用者
 
@@ -85,3 +92,4 @@ openpyxl 存檔會把合併列的右側粗線變細，而且再用 openpyxl 檢�
 - 說明哪幾張要重印。
 - 列出要對方看一眼的：同音字對應、推定的寢室號碼、寢室表的資料時間、沒列入的缺失。
 - 使用者給了新的長官職稱、寢室表或寫法時，更新 `references/facts.md` 或上面的規則表。
+- 網頁版：對話結束後你記不住這些更新。facts.md 有改動時，把新的 facts.md 一起給使用者下載，請他下次連同技能資料夾一起上傳。

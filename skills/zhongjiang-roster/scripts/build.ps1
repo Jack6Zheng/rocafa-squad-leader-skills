@@ -1,6 +1,6 @@
 ﻿# 用 Excel 產生名冊。來源檔不會被改。用法見 SKILL.md。
 param([Parameter(Mandatory)][string]$Source, [Parameter(Mandatory)][string]$Plan, [Parameter(Mandatory)][string]$Out,
-      [string]$Dorm, [string]$Log, [switch]$NewDay)
+      [string]$Dorm, [string]$Log, [switch]$NewDay, [string]$Unit)
 $ErrorActionPreference = 'Stop'
 if (Test-Path -LiteralPath $Out) { throw "輸出檔已存在：$Out" }
 $p = Get-Content -LiteralPath $Plan -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -37,6 +37,7 @@ try {
     $m.Range('A3:G3').Font.Size = 20; $m.Range('A3:G3').Font.Color = 0; $m.Range('G3').HorizontalAlignment = -4117
     $title = [regex]::Replace([string]$m.Range('A1').Value2, '\d{3}年\d{1,2}月\d{1,2}日', $p.title)
     if ($title -notlike "*$($p.title)*") { throw '標題找不到日期' }
+    if ($Unit) { $title = $title.Replace('第○中隊', $Unit) }   # 空白範本的標題寫「第○中隊」
     $m.Range('A1').Value2 = $title
     $k = 0
     foreach ($pg in $p.pages) {

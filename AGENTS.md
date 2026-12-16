@@ -10,8 +10,11 @@
 
 ## 所有業務共通的規則
 
-- 需要 Windows、桌面版 Excel、有 openpyxl 的 Python，而且你要能在使用者電腦上執行 Python 和 PowerShell。少了任何一樣，先告訴使用者缺什麼，不要改用別的方式產生 Excel。
-- 第一次使用時，技能的 `references/facts.md` 會有「（待填）」。照同資料夾的 `setup.md` 向使用者收齊初始資訊，再開始工作。
+- 先判斷你在哪裡執行：
+  - 能在使用者的 Windows 電腦上執行 PowerShell、有桌面版 Excel：用本機版，名冊由 `build.ps1` 產生。
+  - 在網頁版 AI 的雲端環境，沒有 Excel：用網頁版，名冊由 `build.py` 產生，給使用者下載，並提醒他用 Excel 打開看一眼再印。使用者上傳的 ZIP 先解壓縮。
+  - 兩種都要有 openpyxl 的 Python。不要自己用其他方式寫 Excel 檔，框線和對齊會壞。
+- 第一次使用時，技能的 `references/facts.md` 會有「（待填）」。照同資料夾的 `setup.md` 向使用者收齊初始資訊，再開始工作。網頁版的使用者可能會上傳上次的 `facts.md`，有的話用它取代技能裡的空白版。
 - 名單、寢室表和名冊都有個資。不要把它們上傳到網路或貼到公開的地方。填好的 `facts.md` 也有人名：不要 commit 或 push，使用者要推 repo 時先提醒他。
 - 文件會交給長官批示。查不到的人名、寢室、款次和點數一律問使用者，不要猜。
 - 使用者給了新的寫法或更正時，更新該技能的 `references/facts.md`，下次照新的做。
