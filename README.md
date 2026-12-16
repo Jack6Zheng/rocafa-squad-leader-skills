@@ -2,7 +2,12 @@
 
 給空軍軍官學校各年級學生班長用的 AI 技能包。把每天的例行文書交給 AI 做，你只要貼上通知、回答幾個問題。
 
-不限哪一家 AI，只要能在你電腦上讀檔、執行指令就能用，例如 Claude Code、OpenAI Codex、Gemini CLI、Cursor、GitHub Copilot（Agent 模式）。網頁版聊天（ChatGPT、Claude.ai 網頁）不能操作你電腦上的 Excel，所以不能用。
+不限哪一家 AI，線上或本機的都可以，只要它能在你電腦上讀檔、執行指令：
+
+- **線上的**：Claude Code、OpenAI Codex、Gemini CLI、Cursor、GitHub Copilot（Agent 模式）。
+- **本機的（離線）**：用 Ollama 或 LM Studio 在自己電腦上跑模型，再搭配能執行指令的工具，例如 Cline、Continue、Aider、Open Interpreter。名單和名冊都留在你的電腦，不會傳到網路上。模型太小可能照不好流程，建議用 30B 以上、支援工具呼叫（tool calling）的模型，產生後一定要看 AI 列出的對帳結果。
+
+網頁版聊天（ChatGPT、Claude.ai 網頁）不能操作你電腦上的 Excel，所以不能用。
 
 | 技能 | 做什麼 |
 |---|---|
@@ -11,7 +16,7 @@
 ## 需要什麼
 
 - Windows 電腦和桌面版 Excel（名冊用 Excel 寫入，框線和分散對齊才會正確）
-- 一個能在電腦上執行指令的 AI 工具（上面列的任一個）
+- 一個能在電腦上執行指令的 AI 工具（上面列的任一個，線上或本機都行）
 - Python 3，並安裝 openpyxl
 
 ## 安裝
@@ -29,7 +34,7 @@
 | 工具 | 怎麼裝 |
 |---|---|
 | Claude Code | 把 `skills\zhongjiang-roster` 資料夾複製到 `C:\Users\你的帳號\.claude\skills\`，重新開啟 Claude Code。或直接在解壓縮的資料夾裡開 Claude Code，它會讀 `CLAUDE.md` |
-| Codex、Gemini CLI、Cursor、Copilot 等 | 在解壓縮的資料夾裡開啟那個工具。它會讀 `AGENTS.md`，知道要照 `skills\` 裡的說明做。工具沒自動讀的話，第一句話跟它說「先讀 AGENTS.md」 |
+| Codex、Gemini CLI、Cursor、Copilot，或本機模型配 Cline、Continue、Aider、Open Interpreter | 在解壓縮的資料夾裡開啟那個工具。它會讀 `AGENTS.md`，知道要照 `skills\` 裡的說明做。工具沒自動讀的話，第一句話跟它說「先讀 AGENTS.md」 |
 
 ## 第一次使用：先給初始資訊
 
