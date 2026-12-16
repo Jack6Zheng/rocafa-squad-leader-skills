@@ -56,7 +56,7 @@ description: 製作與修改空軍軍官學校學生中隊的「中獎」，也�
 5. **排頁**：`roster.py plan entries.json snap.xlsx 1151214 plan.json`。缺寢室、款次不存在都會停下來。
 6. **產生**（PowerShell）：
    `& build.ps1 -Source snap.xlsx -Plan plan.json -Out new.xlsx -Log log.json`
-   - 新的一天加 `-NewDay`，會清掉前一天的 Claude Log。
+   - 新的一天加 `-NewDay`，會清掉前一天的 AI Log（舊名冊叫 Claude Log）。
    - 使用者給了新寢室表，加 `-Dorm <檔案>` 換掉「寢室表」工作表。
    - `log.json` 是四個字串：`["使用者要求","做了什麼","細節","結果"]`。
 7. **核對**：`roster.py check entries.json new.xlsx`。這個指令只能抓產生時的錯，抓不到抄錯，所以還要對帳：

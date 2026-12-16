@@ -91,9 +91,9 @@ try {
     }
     if ($Log) {
         $j = Get-Content -LiteralPath $Log -Raw -Encoding UTF8 | ConvertFrom-Json; $g = $null
-        foreach ($w in $wb.Worksheets) { if ($w.Name -eq 'Claude Log') { $g = $w } }
+        foreach ($w in $wb.Worksheets) { if ($w.Name -in 'AI Log', 'Claude Log') { $g = $w } }   # 舊名冊叫 Claude Log
         if (-not $g) {
-            $g = $wb.Worksheets.Add([Type]::Missing, $wb.Worksheets.Item($k)); $g.Name = 'Claude Log'
+            $g = $wb.Worksheets.Add([Type]::Missing, $wb.Worksheets.Item($k)); $g.Name = 'AI Log'
             $h = 'Turn #', 'Date', 'User Request', 'Action Taken', 'Details', 'Outcome'; for ($c = 0; $c -lt 6; $c++) { $g.Cells.Item(1, $c + 1).Value2 = $h[$c] }
         }
         if ($NewDay) { [void]$g.Range('A2:F200').ClearContents() }
