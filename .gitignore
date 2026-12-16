@@ -1,0 +1,8 @@
+# 名冊和名單含個資，不要推上來
+*.xlsx
+!skills/*/assets/範本.xlsx
+*.pdf
+*.json
+!skills/*/references/config.json
+__pycache__/
+~$*
